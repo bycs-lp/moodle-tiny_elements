@@ -70,9 +70,15 @@ class composer {
         // Paragraphs must not be nested.
         $code = str_replace('<p>{{PLACEHOLDER}}</p>', '{{PLACEHOLDER}}', $component->code);
         $code = str_replace('{{VARIANTSHTML}}', $variantshtml, $code);
+        $strings = get_string_manager();
         $code = preg_replace_callback(
             '/{{#([^}]*)}}/',
-            fn(array $match): string => s(get_string($match[1], 'tiny_elements')),
+            // Components are data: imported ones may use strings this plugin does not have, mostly to name themselves.
+            fn(array $match): string => s(match (true) {
+                $strings->string_exists($match[1], 'tiny_elements') => get_string($match[1], 'tiny_elements'),
+                $match[1] === $component->name => $component->displayname,
+                default => $match[1],
+            }),
             utils::replace_pluginfile_urls($code, true)
         );
         return strtr($code, [

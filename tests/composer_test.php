@@ -59,6 +59,22 @@ final class composer_test extends \advanced_testcase {
     }
 
     /**
+     * Strings the plugin does not have are replaced without a debugging message.
+     */
+    public function test_missing_strings(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $this->getDataGenerator()->get_plugin_generator('tiny_elements')->create_component(['name' => 'remindme',
+            'displayname' => 'Do & remember', 'code' => '<div aria-label="{{#remindme}}">{{PLACEHOLDER}} {{#minutes}}</div>']);
+
+        $this->assertSame(
+            '<div aria-label="Do &amp; remember"><div>5</div> minutes</div>',
+            \core\di::get(composer::class)->compose('remindme', '5')
+        );
+        $this->assertDebuggingNotCalled();
+    }
+
+    /**
      * Content is not lost silently if the component has no place for it.
      */
     public function test_component_without_placeholder(): void {
