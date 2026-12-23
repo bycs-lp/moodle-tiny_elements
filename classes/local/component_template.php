@@ -39,7 +39,8 @@ class component_template {
 
     /** @var string[] Elements that may only contain text and inline elements. */
     protected const PHRASING_PARENTS = ['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'span', 'a', 'em', 'strong', 'b', 'i', 'u', 's',
-        'small', 'sub', 'sup', 'mark', 'cite', 'code', 'q', 'label', 'pre'];
+        'small', 'sub', 'sup', 'mark', 'cite', 'code', 'q', 'label', 'pre',
+        'abbr', 'del', 'dfn', 'ins', 'kbd', 'samp', 'time', 'var'];
 
     /** @var string[] Elements that may contain text and blocks. */
     protected const FLOW_PARENTS = ['body', 'div', 'li', 'td', 'th', 'dd', 'blockquote', 'figcaption', 'section', 'article',

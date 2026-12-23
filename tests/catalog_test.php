@@ -124,6 +124,7 @@ final class catalog_test extends \advanced_testcase {
         $generator = $this->start_empty();
         $cases = [
             'fine' => ['<div class="{{COMPONENT}}" id="{{@ID}}"><p>{{PLACEHOLDER}}</p></div>', null],
+            'keyboard' => ['<p>Press <kbd class="key">{{PLACEHOLDER}}</kbd></p>', null],
             'none' => ['<hr class="{{COMPONENT}}">', obstacle::noslot],
             'several' => ['<div>{{PLACEHOLDER}}</div><div>{{PLACEHOLDER}}</div>', obstacle::multipleslots],
             'attribute' => ['<div title="{{PLACEHOLDER}}">x</div>', obstacle::unsupportedslot],
