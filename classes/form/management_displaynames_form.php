@@ -97,8 +97,6 @@ class management_displaynames_form extends dynamic_form {
             $result &= $DB->update_record('tiny_elements_component', $record);
         }
 
-        \tiny_elements\local\utils::mark_catalog_changed();
-
         return [
             'update' => $result,
         ];

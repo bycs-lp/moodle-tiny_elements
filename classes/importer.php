@@ -189,6 +189,12 @@ class importer {
             return false;
         }
 
+        // Create mapping array for tiny_elements_compcat table.
+        $categorymap = [];
+
+        // Create mapping array for tiny_elements_component table.
+        $componentmap = [];
+
         foreach (constants::TABLES as $table) {
             $aliasname = constants::TABLE_ALIASES[$table];
             if (!isset($xml->$table) && !isset($xml->$aliasname) && !in_array($table, constants::OPTIONAL_TABLES)) {
@@ -214,35 +220,6 @@ class importer {
                 }
             }
         }
-
-        try {
-            $categorymap = $this->import_records($data);
-        } finally {
-            if (!$this->dryrun) {
-                // An import that fails halfway has changed data, too.
-                local\utils::mark_catalog_changed();
-            }
-        }
-
-        if (!$this->dryrun) {
-            local\utils::purge_and_rebuild_caches();
-        }
-
-        return $categorymap;
-    }
-
-    /**
-     * Import the records of all tables.
-     *
-     * @param array $data Records by table.
-     * @return array $categorymap ID mapping of categories.
-     */
-    protected function import_records(array $data): array {
-        // Create mapping array for tiny_elements_compcat table.
-        $categorymap = [];
-
-        // Create mapping array for tiny_elements_component table.
-        $componentmap = [];
 
         // First process all component categories. We need the category ids for the components.
         foreach ($data['tiny_elements_compcat'] as $compcat) {
@@ -271,6 +248,10 @@ class importer {
         }
 
         self::update_flavor_variant_category();
+
+        if (!$this->dryrun) {
+            local\utils::purge_and_rebuild_caches();
+        }
 
         return $categorymap;
     }

@@ -29,11 +29,4 @@ $definitions = [
         \tiny_elements\local\constants::CACHE_AREA => [
                 'mode' => cache_store::MODE_APPLICATION,
         ],
-        // Categories, components, flavors and variants for other plugins, see \tiny_elements\catalog.
-        \tiny_elements\local\constants::CATALOG_CACHE_AREA => [
-                'mode' => cache_store::MODE_APPLICATION,
-                'simplekeys' => true,
-                'simpledata' => true,
-                'staticacceleration' => true,
-        ],
 ];

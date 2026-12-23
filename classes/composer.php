@@ -16,17 +16,10 @@
 
 namespace tiny_elements;
 
-use tiny_elements\exception\composition_exception;
+use tiny_elements\local\utils;
 
 /**
- * Fills components with content, for plugins that create texts without an editor.
- *
- * Example:
- *
- *     $composer = \core\di::get(\tiny_elements\composer::class);
- *     $html = $composer->compose('sketchpals-tip', '<p>Draw a picture first.</p>', audience::students);
- *
- * Show the result like any other text with format_text(). The styles of the components are loaded on every page.
+ * Lets other plugins use components in texts that are created without the editor.
  *
  * @package    tiny_elements
  * @copyright  2026, ISB Bayern
@@ -35,70 +28,61 @@ use tiny_elements\exception\composition_exception;
  */
 class composer {
     /**
-     * Constructor.
+     * All categories, components, flavors and variants, as in the dialogue of the editor.
      *
-     * @param catalog $catalog The catalogue.
+     * @param bool $isstudent Leave out components and flavors that are hidden for students.
+     * @return array The elements data, see {@see external\get_elements_data::execute_returns()}.
      */
-    public function __construct(
-        /** @var catalog The catalogue. */
-        private readonly catalog $catalog,
-    ) {
+    public function get_elements_data(bool $isstudent): array {
+        return utils::get_elements_data($isstudent);
     }
 
     /**
-     * Fill a component with content.
+     * Insert content into a component.
      *
-     * Template and content are cleaned together with clean_text(), so the content may come from an untrusted source.
-     * Template placeholders in the content are not replaced.
+     * The same placeholders are replaced as in the editor. Whether a component suits the content, is up to the caller.
      *
-     * @param string $name Name of the component; it has to be fillable, see {@see component::is_fillable()}.
-     * @param string $content The content as HTML.
-     * @param audience $audience The audience.
-     * @param string $flavor Name of a flavor of the component, empty for none.
-     * @param string[] $variants Names of variants of the component.
-     * @return string Cleaned HTML.
-     * @throws composition_exception If component, flavor or variant are not available or the content does not fit.
+     * @param string $componentname Name of the component.
+     * @param string $content Block HTML, e.g. paragraphs or lists. It is cleaned, the code of the component is not.
+     * @param string $flavorname Name of a flavor of the component, empty for none.
+     * @param string[] $variantnames Names of variants of the component.
+     * @return string The HTML.
      */
     public function compose(
-        string $name,
+        string $componentname,
         string $content,
-        audience $audience,
-        string $flavor = '',
-        array $variants = []
+        string $flavorname = '',
+        array $variantnames = []
     ): string {
-        $component = $this->catalog->get_component($name, $audience)
-            ?? throw new composition_exception('error_unknowncomponent', $name);
-        $this->require_fillable($name, $component->obstacle);
-        if ($flavor !== '' && !isset($component->flavors[$flavor])) {
-            throw new composition_exception('error_unknownflavor', ['component' => $name, 'name' => $flavor]);
+        global $DB;
+        $component = $DB->get_record('tiny_elements_component', ['name' => $componentname], '*', MUST_EXIST);
+        if (!str_contains($component->code, '{{PLACEHOLDER}}')) {
+            throw new \coding_exception("The component $componentname has no placeholder for content.");
         }
-        $variants = array_values(array_unique($variants));
-        foreach ($variants as $variant) {
-            if (!isset($component->variants[$variant])) {
-                throw new composition_exception('error_unknownvariant', ['component' => $name, 'name' => $variant]);
-            }
+        $variantclasses = [];
+        $variantshtml = '';
+        foreach ($variantnames as $variantname) {
+            $variant = $DB->get_record('tiny_elements_variant', ['name' => $variantname], '*', MUST_EXIST);
+            $variantclasses[] = ($variant->c4lcompatibility ? 'c4l-' : 'elements-') . $variant->name . '-variant';
+            $variantshtml .= $variant->content;
         }
-        $template = $this->catalog->get_template($component, $flavor, $variants);
-        if ($variants) {
-            // Variants can add HTML of their own.
-            $this->require_fillable($name, $template->get_obstacle());
-        }
-        return $template->fill($content);
-    }
 
-    /**
-     * Reject a component that cannot be filled.
-     *
-     * @param string $name Name of the component.
-     * @param ?obstacle $obstacle The obstacle, null if there is none.
-     * @throws composition_exception If there is an obstacle.
-     */
-    private function require_fillable(string $name, ?obstacle $obstacle): void {
-        if ($obstacle) {
-            throw new composition_exception(
-                'error_notfillable',
-                ['component' => $name, 'reason' => $obstacle->get_description()]
-            );
-        }
+        // Paragraphs must not be nested.
+        $code = str_replace('<p>{{PLACEHOLDER}}</p>', '{{PLACEHOLDER}}', $component->code);
+        $code = str_replace('{{VARIANTSHTML}}', $variantshtml, $code);
+        $code = preg_replace_callback(
+            '/{{#([^}]*)}}/',
+            fn(array $match): string => s(get_string($match[1], 'tiny_elements')),
+            utils::replace_pluginfile_urls($code, true)
+        );
+        return strtr($code, [
+            '{{CATEGORY}}' => 'elements-' . $component->categoryname,
+            '{{COMPONENT}}' => 'elements-' . $component->name,
+            '{{FLAVOR}}' => $flavorname === '' ? '' : 'elements-' . clean_param($flavorname, PARAM_ALPHANUMEXT) . '-flavor',
+            '{{VARIANTS}}' => implode(' ', $variantclasses),
+            '{{@ID}}' => 'R' . random_string(8),
+            // Some components are flex boxes: without the div every paragraph would become a column.
+            '{{PLACEHOLDER}}' => \html_writer::div(clean_text($content, FORMAT_HTML)),
+        ]);
     }
 }

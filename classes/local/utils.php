@@ -110,7 +110,6 @@ class utils {
                 [$compvariant->variant],
                 $components[$compvariant->componentname] ?? []
             );
-            $compvariant->displayname = self::filter_string($compvariant->displayname);
         }
         return $components;
     }
@@ -141,7 +140,6 @@ class utils {
                 [$compflavor->flavorname],
                 $components[$compflavor->componentname] ?? []
             );
-            $compflavor->displayname = self::filter_string($compflavor->displayname);
         }
         return $components;
     }
@@ -366,17 +364,9 @@ class utils {
     }
 
     /**
-     * Make cached catalogue data invalid; needed after every change of a category, component, flavor or variant.
-     */
-    public static function mark_catalog_changed(): void {
-        set_config(constants::CATALOG_TOKEN, random_string(20), 'tiny_elements');
-    }
-
-    /**
      * Purge and rebuild all caches.
      */
     public static function purge_and_rebuild_caches(): void {
-        self::mark_catalog_changed();
         self::purge_css_cache();
         self::purge_js_cache();
         self::rebuild_css_cache();

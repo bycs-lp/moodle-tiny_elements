@@ -29,5 +29,5 @@ $plugin->component = 'tiny_elements';
 $plugin->release = '1.0.2';
 $plugin->requires = 2024042200;
 $plugin->maturity = MATURITY_BETA;
-$plugin->version = 2026122900;
+$plugin->version = 2026123000;
 $plugin->supported = [405, 503];

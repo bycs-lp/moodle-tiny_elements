@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-* Other plugins can now list the components and fill them with content, see README (MBS-11786)
+* Other plugins can use the components in texts that are created without the editor, see README (MBS-11786)
 
 ## v1.0.1
 

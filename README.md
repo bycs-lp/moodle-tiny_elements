@@ -134,26 +134,16 @@ An import replaces existing categories, components, flavors and variants dependi
 
 ## Using components in other plugins
 
-Plugins that create texts without an editor can list the components and fill them with content. Both services work without a current user, e.g. in tasks, so the calling plugin has to check the permissions of the user.
+Plugins that create texts without the editor can use the components as well:
 
 ```php
-use tiny_elements\audience;
-use tiny_elements\catalog;
-use tiny_elements\composer;
+$composer = \core\di::get(\tiny_elements\composer::class);
 
-// Components that students may use and that can be filled automatically.
-$components = array_filter(
-    \core\di::get(catalog::class)->get_components(audience::students),
-    fn($component) => $component->is_fillable()
-);
+// Categories, components, flavors and variants that students may use.
+$elements = $composer->get_elements_data(true);
 
-// Fill a component with content, optionally with a flavor and variants of this component.
-$html = \core\di::get(composer::class)->compose('sketchpals-tip', '<p>Draw a picture first.</p>', audience::students);
+// Insert content into a component, optionally with a flavor and variants of it.
+$html = $composer->compose('sketchpals-tip', '<p>Draw a picture first.</p>', 'tips-caution');
 ```
 
-* `catalog` offers `get_categories()`, `get_components()`, `get_component()`, `is_enabled()` and `get_revision()`. The revision changes with every change of the data and can be stored together with own cached results. If the plugin is disabled, the lists are empty.
-* A `component` has `name`, `displayname`, `category`, `flavors`, `variants` (display names by name) and `obstacle`: the reason why it cannot be filled, e.g. because it has several placeholders or needs JavaScript.
-* `composer::compose()` returns cleaned HTML. The content may come from an untrusted source; placeholders like `{{COMPONENT}}` in it are not replaced. It throws a `tiny_elements\exception\composition_exception` if a component, flavor or variant is not available for the audience or if the content does not fit, e.g. a list in a heading.
-* Show the result with `format_text()`. The styles of the components are loaded on every page.
-* Other classes, especially in `tiny_elements\local`, may change at any time.
-* Declare the dependency in the `version.php` of your plugin: `$plugin->dependencies = ['tiny_elements' => 2026122900];`
+The content is cleaned, so it may come from users. The code of the component is used as it is. The calling plugin checks the permissions and chooses components that suit its content: some contain sample text, need an image or only take a single line.
