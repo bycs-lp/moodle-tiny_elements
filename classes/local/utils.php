@@ -110,7 +110,6 @@ class utils {
                 [$compvariant->variant],
                 $components[$compvariant->componentname] ?? []
             );
-            $compvariant->displayname = self::filter_string($compvariant->displayname);
         }
         return $components;
     }
@@ -141,7 +140,6 @@ class utils {
                 [$compflavor->flavorname],
                 $components[$compflavor->componentname] ?? []
             );
-            $compflavor->displayname = self::filter_string($compflavor->displayname);
         }
         return $components;
     }

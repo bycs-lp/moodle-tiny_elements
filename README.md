@@ -131,3 +131,19 @@ This file can be imported at every tiny_elements instance.
 You can import any export ZIP file. When you want to import a file, you can simulate the import first to see, what would happen (this is a dry run not changing any data).
 
 An import replaces existing categories, components, flavors and variants depending on their name (e.g. if you have an existing component "dark-box" and you import a component that is also named "dark-box", the imported one will overwrite the existing one). There is no way to undo an import, so be very careful!
+
+## Using components in other plugins
+
+Plugins that create texts without the editor can use the components as well:
+
+```php
+$composer = \core\di::get(\tiny_elements\composer::class);
+
+// Categories, components, flavors and variants that students may use.
+$elements = $composer->get_elements_data(true);
+
+// Insert content into a component, optionally with a flavor and variants of it.
+$html = $composer->compose('sketchpals-tip', '<p>Draw a picture first.</p>', 'tips-caution');
+```
+
+The content is cleaned, so it may come from users. The code of the component is used as it is. The calling plugin checks the permissions and chooses components that suit its content: some contain sample text, need an image or only take a single line.

@@ -1,5 +1,9 @@
 # Changelog for tiny_elements
 
+## Unreleased
+
+* Other plugins can use the components in texts that are created without the editor, see README (MBS-11786)
+
 ## v1.0.1
 
 * Management links can now be accessed directly in the admin tree (MBS-10269, #34)
