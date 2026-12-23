@@ -97,6 +97,8 @@ class management_displaynames_variants_form extends dynamic_form {
             $result &= $DB->update_record('tiny_elements_variant', $record);
         }
 
+        \tiny_elements\local\utils::purge_catalog_cache();
+
         return [
             'update' => $result,
         ];

@@ -52,6 +52,9 @@ class constants {
     /** @var string CACHE_AREA the cache area for the tiny_elements plugin */
     public const CACHE_AREA = 'tiny_elements_css';
 
+    /** @var string CATALOG_CACHE_AREA the cache area of the catalogue */
+    public const CATALOG_CACHE_AREA = 'catalog';
+
     /** @var string JS_CACHE_KEY the cache key for the js code */
     public const JS_CACHE_KEY = 'tiny_elements_js';
 

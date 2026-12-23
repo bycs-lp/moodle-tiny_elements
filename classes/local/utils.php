@@ -366,9 +366,17 @@ class utils {
     }
 
     /**
+     * Purge the cache of the catalogue; needed after every change of a category, component, flavor or variant.
+     */
+    public static function purge_catalog_cache(): void {
+        \cache::make('tiny_elements', constants::CATALOG_CACHE_AREA)->purge();
+    }
+
+    /**
      * Purge and rebuild all caches.
      */
     public static function purge_and_rebuild_caches(): void {
+        self::purge_catalog_cache();
         self::purge_css_cache();
         self::purge_js_cache();
         self::rebuild_css_cache();

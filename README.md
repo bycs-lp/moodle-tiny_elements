@@ -131,3 +131,29 @@ This file can be imported at every tiny_elements instance.
 You can import any export ZIP file. When you want to import a file, you can simulate the import first to see, what would happen (this is a dry run not changing any data).
 
 An import replaces existing categories, components, flavors and variants depending on their name (e.g. if you have an existing component "dark-box" and you import a component that is also named "dark-box", the imported one will overwrite the existing one). There is no way to undo an import, so be very careful!
+
+## Using components in other plugins
+
+Plugins that create texts without an editor can list the components and fill them with content. Both services work without a current user, e.g. in tasks, so the calling plugin has to check the permissions of the user.
+
+```php
+use tiny_elements\audience;
+use tiny_elements\catalog;
+use tiny_elements\composer;
+
+// Components that students may use and that can be filled automatically.
+$components = array_filter(
+    \core\di::get(catalog::class)->get_components(audience::students),
+    fn($component) => $component->is_fillable()
+);
+
+// Fill a component with content, optionally with a flavor and variants of this component.
+$html = \core\di::get(composer::class)->compose('sketchpals-tip', '<p>Draw a picture first.</p>', audience::students);
+```
+
+* `catalog` offers `get_categories()`, `get_components()`, `get_component()`, `is_enabled()` and `get_revision()`. The revision changes with every change of the data and can be stored together with own cached results. If the plugin is disabled, the lists are empty.
+* A `component` has `name`, `displayname`, `category`, `flavors`, `variants` (display names by name) and `obstacle`: the reason why it cannot be filled, e.g. because it has several placeholders or needs JavaScript.
+* `composer::compose()` returns cleaned HTML. The content may come from an untrusted source; placeholders like `{{COMPONENT}}` in it are not replaced. It throws a `tiny_elements\exception\composition_exception` if a component, flavor or variant is not available for the audience or if the content does not fit, e.g. a list in a heading.
+* Show the result with `format_text()`. The styles of the components are loaded on every page.
+* Other classes, especially in `tiny_elements\local`, may change at any time.
+* Declare the dependency in the `version.php` of your plugin: `$plugin->dependencies = ['tiny_elements' => 2026122900];`
