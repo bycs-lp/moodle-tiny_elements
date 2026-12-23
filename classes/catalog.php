@@ -188,16 +188,14 @@ class catalog {
      */
     protected function load_definitions(): array {
         global $DB;
-        $names = fn(string $table, string $field): array => array_reduce(
-            $DB->get_records($table, null, 'id'),
-            function (array $result, \stdClass $record) use ($field): array {
-                $result[$record->componentname][] = $record->$field;
-                return $result;
-            },
-            []
-        );
-        $flavorsbycomponent = $names('tiny_elements_comp_flavor', 'flavorname');
-        $variantsbycomponent = $names('tiny_elements_comp_variant', 'variant');
+        $flavorsbycomponent = [];
+        foreach ($DB->get_records('tiny_elements_comp_flavor', null, 'id') as $record) {
+            $flavorsbycomponent[$record->componentname][] = $record->flavorname;
+        }
+        $variantsbycomponent = [];
+        foreach ($DB->get_records('tiny_elements_comp_variant', null, 'id') as $record) {
+            $variantsbycomponent[$record->componentname][] = $record->variant;
+        }
 
         $definitions = ['categories' => [], 'components' => [], 'flavors' => [], 'variants' => []];
         foreach ($DB->get_records('tiny_elements_compcat', null, 'displayorder, id') as $record) {
