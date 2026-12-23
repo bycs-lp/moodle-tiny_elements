@@ -64,8 +64,11 @@ final class composer_test extends \advanced_testcase {
     public function test_missing_strings(): void {
         $this->resetAfterTest();
         $this->setAdminUser();
+        filter_set_global_state('multilang', TEXTFILTER_ON);
+        set_config('allowedfilters', 'multilang', 'tiny_elements');
+        $name = '<span lang="en" class="multilang">Do & remember</span><span lang="de" class="multilang">Merken</span>';
         $this->getDataGenerator()->get_plugin_generator('tiny_elements')->create_component(['name' => 'remindme',
-            'displayname' => 'Do & remember', 'code' => '<div aria-label="{{#remindme}}">{{PLACEHOLDER}} {{#minutes}}</div>']);
+            'displayname' => $name, 'code' => '<div aria-label="{{#remindme}}">{{PLACEHOLDER}} {{#minutes}}</div>']);
 
         $this->assertSame(
             '<div aria-label="Do &amp; remember"><div>5</div> minutes</div>',

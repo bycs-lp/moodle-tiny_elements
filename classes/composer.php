@@ -76,7 +76,7 @@ class composer {
             // Components are data: imported ones may use strings this plugin does not have, mostly to name themselves.
             fn(array $match): string => s(match (true) {
                 $strings->string_exists($match[1], 'tiny_elements') => get_string($match[1], 'tiny_elements'),
-                $match[1] === $component->name => $component->displayname,
+                $match[1] === $component->name => utils::filter_string($component->displayname),
                 default => $match[1],
             }),
             utils::replace_pluginfile_urls($code, true)
