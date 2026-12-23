@@ -114,6 +114,9 @@ final class catalog_test extends \advanced_testcase {
             'image' => ['<div>{{PLACEHOLDER}}<img src="" alt=""></div>', obstacle::emptyimage],
             'handler' => ['<div onclick="x()">{{PLACEHOLDER}}</div>', obstacle::javascript],
             'button' => ['<div>{{PLACEHOLDER}}<button>x</button></div>', obstacle::cleaning],
+            'scriptlink' => ['<div>{{PLACEHOLDER}}<a href="javascript:x()">x</a></div>', obstacle::cleaning],
+            'position' => ['<div style="position: fixed; color: red">{{PLACEHOLDER}}</div>', obstacle::cleaning],
+            'style' => ['<div style="color:red; ">{{PLACEHOLDER}}<a href="https://example.com/?a=1&b=2">x</a></div>', null],
             'fileurl' => ['<div>{{PLACEHOLDER}}<img src="https://example.com/phasellus.svg" alt=""></div>', null],
             'unquoted' => ['<div>{{PLACEHOLDER}}<img src=https://example.com/picture.png alt="Picture"></div>', null],
         ];

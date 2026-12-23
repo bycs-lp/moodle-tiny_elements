@@ -100,7 +100,8 @@ class component_template {
         }
         $before = $this->get_structure(self::parse($composed));
         $after = $this->get_structure(self::parse($this->clean($composed)));
-        return $before === $after ? null : obstacle::cleaning;
+        // Cleaning may add something, e.g. an empty alternative text, but must not remove anything.
+        return array_diff($before, $after) ? obstacle::cleaning : null;
     }
 
     /**
@@ -246,10 +247,12 @@ class component_template {
     }
 
     /**
-     * What styles rely on: the elements with their position, classes, ids and data attributes.
+     * What look and function rely on: the elements with their position, attributes and inline styles.
+     *
+     * Values are only compared where cleaning does not write them in another way.
      *
      * @param DOMElement $root The parsed HTML.
-     * @return string[] One entry per element and attribute.
+     * @return string[] One entry per element, attribute and property of an inline style.
      */
     protected function get_structure(DOMElement $root): array {
         $structure = [];
@@ -257,8 +260,16 @@ class component_template {
             $path = $element->getNodePath();
             $structure[] = $path;
             foreach ($element->attributes as $attribute) {
+                $entry = $path . '@' . $attribute->name;
                 if (in_array($attribute->name, ['class', 'id'], true) || str_starts_with($attribute->name, 'data-')) {
-                    $structure[] = $path . '@' . $attribute->name . '=' . trim(preg_replace('~\s+~', ' ', $attribute->value));
+                    $structure[] = $entry . '=' . trim(preg_replace('~\s+~', ' ', $attribute->value));
+                } else if ($attribute->name === 'style') {
+                    preg_match_all('~(?:^|;)\s*([\w-]+)\s*:~', $attribute->value, $properties);
+                    foreach ($properties[1] as $property) {
+                        $structure[] = $entry . '=' . strtolower($property);
+                    }
+                } else if (trim($attribute->value) !== '') {
+                    $structure[] = $entry;
                 }
             }
         }
