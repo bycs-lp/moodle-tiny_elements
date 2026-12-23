@@ -101,6 +101,23 @@ final class catalog_test extends \advanced_testcase {
     }
 
     /**
+     * An import that fails halfway makes the cached data invalid as well.
+     */
+    public function test_failed_import(): void {
+        $this->start_empty();
+        $catalog = \core\di::get(catalog::class);
+        $revision = $catalog->get_revision();
+        $importer = $this->getMockBuilder(importer::class)->onlyMethods(['import_records'])->getMock();
+        $importer->method('import_records')->willThrowException(new \moodle_exception('error'));
+        try {
+            $importer->import(__DIR__ . '/../db/base.zip');
+            $this->fail();
+        } catch (\moodle_exception $e) {
+            $this->assertNotSame($revision, $catalog->get_revision());
+        }
+    }
+
+    /**
      * The reason why a component cannot be filled.
      */
     public function test_obstacles(): void {
