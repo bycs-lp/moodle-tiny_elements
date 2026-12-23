@@ -77,7 +77,7 @@ class manager {
         \tiny_elements\local\utils::rebuild_css_cache();
         \tiny_elements\local\utils::purge_js_cache();
         \tiny_elements\local\utils::rebuild_js_cache();
-        \tiny_elements\local\utils::purge_catalog_cache();
+        \tiny_elements\local\utils::mark_catalog_changed();
     }
 
     /**
@@ -98,7 +98,7 @@ class manager {
         // Purge CSS cache.
         \tiny_elements\local\utils::purge_css_cache();
         \tiny_elements\local\utils::rebuild_css_cache();
-        \tiny_elements\local\utils::purge_catalog_cache();
+        \tiny_elements\local\utils::mark_catalog_changed();
     }
 
     /**
@@ -120,7 +120,7 @@ class manager {
         // Purge CSS cache.
         \tiny_elements\local\utils::purge_css_cache();
         \tiny_elements\local\utils::rebuild_css_cache();
-        \tiny_elements\local\utils::purge_catalog_cache();
+        \tiny_elements\local\utils::mark_catalog_changed();
     }
 
     /**
@@ -141,7 +141,7 @@ class manager {
         \tiny_elements\local\utils::rebuild_css_cache();
         \tiny_elements\local\utils::purge_js_cache();
         \tiny_elements\local\utils::rebuild_js_cache();
-        \tiny_elements\local\utils::purge_catalog_cache();
+        \tiny_elements\local\utils::mark_catalog_changed();
     }
 
     /**
@@ -171,7 +171,7 @@ class manager {
                 ], $file);
             }
         }
-        \tiny_elements\local\utils::purge_catalog_cache();
+        \tiny_elements\local\utils::mark_catalog_changed();
     }
 
     /**
@@ -189,7 +189,7 @@ class manager {
             $newflavor->name .= time();
             $newflavor->id = $DB->insert_record('tiny_elements_flavor', $newflavor);
         }
-        \tiny_elements\local\utils::purge_catalog_cache();
+        \tiny_elements\local\utils::mark_catalog_changed();
     }
 
     /**
@@ -207,7 +207,7 @@ class manager {
             $newvariant->name .= time();
             $newvariant->id = $DB->insert_record('tiny_elements_variant', $newvariant);
         }
-        \tiny_elements\local\utils::purge_catalog_cache();
+        \tiny_elements\local\utils::mark_catalog_changed();
     }
 
     /**
@@ -225,7 +225,7 @@ class manager {
             $newcomponent->name .= time();
             $newcomponent->id = $DB->insert_record('tiny_elements_component', $newcomponent);
         }
-        \tiny_elements\local\utils::purge_catalog_cache();
+        \tiny_elements\local\utils::mark_catalog_changed();
     }
 
     /**
@@ -254,7 +254,7 @@ class manager {
             \tiny_elements\local\utils::rebuild_css_cache();
         }
 
-        \tiny_elements\local\utils::purge_catalog_cache();
+        \tiny_elements\local\utils::mark_catalog_changed();
         return $recordid;
     }
 
@@ -277,7 +277,7 @@ class manager {
             \tiny_elements\local\utils::rebuild_css_cache();
         }
 
-        \tiny_elements\local\utils::purge_catalog_cache();
+        \tiny_elements\local\utils::mark_catalog_changed();
         return $result;
     }
 
@@ -300,7 +300,7 @@ class manager {
             \tiny_elements\local\utils::rebuild_css_cache();
         }
 
-        \tiny_elements\local\utils::purge_catalog_cache();
+        \tiny_elements\local\utils::mark_catalog_changed();
         return $result;
     }
 
@@ -347,7 +347,7 @@ class manager {
             \tiny_elements\local\utils::rebuild_js_cache();
         }
 
-        \tiny_elements\local\utils::purge_catalog_cache();
+        \tiny_elements\local\utils::mark_catalog_changed();
         return $data->id;
     }
 
@@ -399,7 +399,7 @@ class manager {
             \tiny_elements\local\utils::rebuild_css_cache();
         }
 
-        \tiny_elements\local\utils::purge_catalog_cache();
+        \tiny_elements\local\utils::mark_catalog_changed();
         return $result;
     }
 
@@ -433,7 +433,7 @@ class manager {
             \tiny_elements\local\utils::rebuild_css_cache();
         }
 
-        \tiny_elements\local\utils::purge_catalog_cache();
+        \tiny_elements\local\utils::mark_catalog_changed();
         return $result;
     }
 
@@ -466,7 +466,7 @@ class manager {
             \tiny_elements\local\utils::rebuild_css_cache();
         }
 
-        \tiny_elements\local\utils::purge_catalog_cache();
+        \tiny_elements\local\utils::mark_catalog_changed();
         return $result;
     }
 
@@ -527,7 +527,7 @@ class manager {
             \tiny_elements\local\utils::rebuild_js_cache();
         }
 
-        \tiny_elements\local\utils::purge_catalog_cache();
+        \tiny_elements\local\utils::mark_catalog_changed();
         return $result;
     }
 
@@ -613,6 +613,6 @@ class manager {
         \tiny_elements\local\utils::rebuild_css_cache();
         \tiny_elements\local\utils::purge_js_cache();
         \tiny_elements\local\utils::rebuild_js_cache();
-        \tiny_elements\local\utils::purge_catalog_cache();
+        \tiny_elements\local\utils::mark_catalog_changed();
     }
 }

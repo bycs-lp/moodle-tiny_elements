@@ -96,7 +96,7 @@ class management_displaynames_flavors_form extends dynamic_form {
             $result &= $DB->update_record('tiny_elements_flavor', $record);
         }
 
-        \tiny_elements\local\utils::purge_catalog_cache();
+        \tiny_elements\local\utils::mark_catalog_changed();
 
         return [
             'update' => $result,

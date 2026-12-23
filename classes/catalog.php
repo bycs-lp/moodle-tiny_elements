@@ -45,12 +45,13 @@ class catalog {
     }
 
     /**
-     * Identifies the state of the catalogue: changes whenever a category, component, flavor or variant is changed.
+     * Identifies the state of the catalogue: changes whenever a category, component, flavor or variant is changed, including
+     * their CSS and JavaScript, and when the plugin is enabled or disabled.
      *
      * @return string The revision.
      */
     public function get_revision(): string {
-        return $this->get_definitions()['revision'];
+        return $this->is_enabled() ? $this->get_definitions()['revision'] : 'disabled';
     }
 
     /**
@@ -163,14 +164,18 @@ class catalog {
     /**
      * All definitions, from the cache.
      *
-     * @return array{categories: array, components: array, flavors: array, variants: array, revision: string} Definitions by
-     *     name and the revision.
+     * @return array{categories: array, components: array, flavors: array, variants: array, token: string, revision: string}
+     *     Definitions by name, the token of the last change and the revision.
      */
     protected function get_definitions(): array {
         $cache = \cache::make('tiny_elements', constants::CATALOG_CACHE_AREA);
+        // Read before the data: definitions loaded during a change are stored with the old token and not used afterwards.
+        $token = (string) get_config('tiny_elements', constants::CATALOG_TOKEN);
         $definitions = $cache->get(self::CACHE_KEY);
-        if ($definitions === false) {
+        if ($definitions === false || $definitions['token'] !== $token) {
             $definitions = $this->load_definitions();
+            $definitions['token'] = $token;
+            $definitions['revision'] = sha1(json_encode($definitions));
             $cache->set(self::CACHE_KEY, $definitions);
         }
         return $definitions;
@@ -179,7 +184,7 @@ class catalog {
     /**
      * Read all definitions from the database.
      *
-     * @return array The definitions, see get_definitions().
+     * @return array The definitions without token and revision, see get_definitions().
      */
     protected function load_definitions(): array {
         global $DB;
@@ -221,7 +226,6 @@ class catalog {
                 'obstacle' => trim((string) $record->js) === '' ? $template->get_obstacle()?->value : obstacle::javascript->value,
             ];
         }
-        $definitions['revision'] = sha1(json_encode($definitions));
         return $definitions;
     }
 }

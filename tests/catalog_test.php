@@ -73,10 +73,31 @@ final class catalog_test extends \advanced_testcase {
         $catalog = \core\di::get(catalog::class);
         $this->assertCount(1, $catalog->get_components(audience::teachers));
 
+        $revision = $catalog->get_revision();
         \editor_tiny\plugininfo\tiny::enable_plugin('elements', 0);
         $this->assertFalse($catalog->is_enabled());
         $this->assertSame([], $catalog->get_components(audience::teachers));
         $this->assertSame([], $catalog->get_categories(audience::teachers));
+        $this->assertNotSame($revision, $catalog->get_revision());
+
+        \editor_tiny\plugininfo\tiny::enable_plugin('elements', 1);
+        $this->assertSame($revision, $catalog->get_revision());
+    }
+
+    /**
+     * Data that was read before a change and cached after it is not used.
+     */
+    public function test_outdated_cache(): void {
+        $generator = $this->start_empty();
+        $id = $generator->create_component(['name' => 'box']);
+        $catalog = \core\di::get(catalog::class);
+        $this->assertNotNull($catalog->get_component('box', audience::students));
+
+        $cache = \cache::make('tiny_elements', local\constants::CATALOG_CACHE_AREA);
+        $outdated = $cache->get('definitions');
+        (new manager())->delete_component($id);
+        $cache->set('definitions', $outdated);
+        $this->assertNull($catalog->get_component('box', audience::students));
     }
 
     /**
@@ -92,7 +113,9 @@ final class catalog_test extends \advanced_testcase {
             'sample' => ['<div>{{PLACEHOLDER}}</div><p>Lorem ipsum</p>', obstacle::sampletext],
             'image' => ['<div>{{PLACEHOLDER}}<img src="" alt=""></div>', obstacle::emptyimage],
             'handler' => ['<div onclick="x()">{{PLACEHOLDER}}</div>', obstacle::javascript],
-            'button' => ['<div>{{PLACEHOLDER}}<button class="start">x</button></div>', obstacle::cleaning],
+            'button' => ['<div>{{PLACEHOLDER}}<button>x</button></div>', obstacle::cleaning],
+            'fileurl' => ['<div>{{PLACEHOLDER}}<img src="https://example.com/phasellus.svg" alt=""></div>', null],
+            'unquoted' => ['<div>{{PLACEHOLDER}}<img src=https://example.com/picture.png alt="Picture"></div>', null],
         ];
         foreach ($cases as $name => [$code]) {
             $generator->create_component(['name' => $name, 'code' => $code]);
@@ -131,6 +154,9 @@ final class catalog_test extends \advanced_testcase {
         $component->variants = ['wide'];
         $changes = [
             'update_component' => fn() => $manager->update_component($component),
+            'update_css' => fn() => $manager->update_component((object) (['css' => '.x {color: red}'] + (array) $component)),
+            'update_js' => fn() => $manager->update_component((object) (['js' => 'window.x = 1;'] + (array) $component)),
+            'update_js_again' => fn() => $manager->update_component((object) (['js' => 'window.x = 2;'] + (array) $component)),
             'duplicate_component' => fn() => $manager->duplicate_component($id),
             'duplicate_flavor' => fn() => $manager->duplicate_flavor($flavorid),
             'duplicate_variant' => fn() => $manager->duplicate_variant($variantid),

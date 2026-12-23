@@ -78,13 +78,16 @@ class component_template {
      * @return ?obstacle The obstacle, null if it can be filled.
      */
     public function get_obstacle(): ?obstacle {
-        $slots = substr_count($this->code, self::SLOT);
+        $code = $this->get_code();
+        $slots = substr_count($code, self::SLOT);
+        $root = self::parse($code);
+        $has = fn(string $query): bool => (new \DOMXPath($root->ownerDocument))->query($query, $root)->length > 0;
         $obstacle = match (true) {
-            (bool) preg_match('~<script\b|<[^>]+\son\w+\s*=~i', $this->code) => obstacle::javascript,
+            $has('.//script | .//@*[starts-with(name(), "on")]') => obstacle::javascript,
             $slots === 0 => obstacle::noslot,
             $slots > 1 => obstacle::multipleslots,
-            (bool) preg_match('~lorem ipsum|dolor sit amet|curabitur|phasellus~i', $this->code) => obstacle::sampletext,
-            (bool) preg_match('~<img(?![^>]*\ssrc\s*=\s*["\'][^"\'])~i', $this->code) => obstacle::emptyimage,
+            (bool) preg_match('~lorem ipsum|dolor sit amet|curabitur|phasellus~i', $root->textContent) => obstacle::sampletext,
+            $has('.//img[not(normalize-space(@src))]') => obstacle::emptyimage,
             default => null,
         };
         if ($obstacle) {
@@ -108,7 +111,8 @@ class component_template {
      * @throws composition_exception If the content does not fit into the position of the placeholder.
      */
     public function fill(string $content): string {
-        return $this->clean($this->insert($content));
+        // Ids are only allowed in the template: those of the content could collide with others on the page.
+        return $this->clean($this->insert(clean_text($content, FORMAT_HTML)));
     }
 
     /**
@@ -133,6 +137,10 @@ class component_template {
             fn(DOMNode $node): DOMNode => $document->importNode($node, true),
             iterator_to_array($source->childNodes, false)
         );
+        $path = new \DOMXPath($document);
+        if ($source->getElementsByTagName('a')->length && $path->query('ancestor-or-self::a', $parent)->length) {
+            throw new composition_exception('error_contentdoesnotfit', $this->component);
+        }
         if ($this->is_phrasing($source)) {
             if ($parent->nodeName === 'div' && count($nodes) > 1) {
                 // Text with e.g. bold words stays together in a flexible box, where every child is an own column.
@@ -156,14 +164,22 @@ class component_template {
     }
 
     /**
+     * The HTML code including the content of the variants.
+     *
+     * @return string The HTML code with the other placeholders.
+     */
+    protected function get_code(): string {
+        return str_replace('{{VARIANTSHTML}}', implode('', array_column($this->variants, 'content')), $this->code);
+    }
+
+    /**
      * Replace all placeholders of the template.
      *
      * @param string $marker Marker for the position of the content.
      * @return string The HTML with the marker.
      */
     protected function resolve(string $marker): string {
-        $code = str_replace('{{VARIANTSHTML}}', implode('', array_column($this->variants, 'content')), $this->code);
-        $code = utils::replace_pluginfile_urls($code, true);
+        $code = utils::replace_pluginfile_urls($this->get_code(), true);
         $tokens = [
             self::SLOT => $marker,
             '{{COMPONENT}}' => 'elements-' . $this->component,
@@ -230,19 +246,19 @@ class component_template {
     }
 
     /**
-     * What styles and scripts rely on: classes, ids and data attributes.
+     * What styles rely on: the elements with their position, classes, ids and data attributes.
      *
      * @param DOMElement $root The parsed HTML.
-     * @return string[] Sorted list.
+     * @return string[] One entry per element and attribute.
      */
     protected function get_structure(DOMElement $root): array {
         $structure = [];
         foreach ($root->getElementsByTagName('*') as $element) {
+            $path = $element->getNodePath();
+            $structure[] = $path;
             foreach ($element->attributes as $attribute) {
-                if ($attribute->name === 'class') {
-                    $structure = array_merge($structure, preg_split('~\s+~', $attribute->value, -1, PREG_SPLIT_NO_EMPTY));
-                } else if ($attribute->name === 'id' || str_starts_with($attribute->name, 'data-')) {
-                    $structure[] = $attribute->name . '=' . $attribute->value;
+                if (in_array($attribute->name, ['class', 'id'], true) || str_starts_with($attribute->name, 'data-')) {
+                    $structure[] = $path . '@' . $attribute->name . '=' . trim(preg_replace('~\s+~', ' ', $attribute->value));
                 }
             }
         }

@@ -139,6 +139,8 @@ class management_comp_flavor_form extends dynamic_form {
             $result &= $DB->update_record('tiny_elements_comp_flavor', $record);
         }
 
+        \tiny_elements\local\utils::mark_catalog_changed();
+
         // Purge CSS cache.
         \tiny_elements\local\utils::purge_css_cache();
         \tiny_elements\local\utils::rebuild_css_cache();

@@ -49,6 +49,11 @@ final class composer_test extends \advanced_testcase {
         $generator->create_component(['name' => 'para', 'code' => '<div class="x"><p>{{PLACEHOLDER}}</p></div>']);
         $generator->create_component(['name' => 'inline', 'code' => '<p class="y"><span class="z">{{PLACEHOLDER}}</span></p>']);
         $generator->create_component(['name' => 'rule', 'code' => '<hr>']);
+        $generator->create_component(['name' => 'link', 'code' => '<div><a href="https://example.com/">{{PLACEHOLDER}}</a></div>']);
+        $generator->create_variant(['name' => 'sample', 'content' => '<span>Lorem ipsum</span>']);
+        $generator->create_variant(['name' => 'press', 'content' => '<button>x</button>']);
+        $generator->create_component(['name' => 'extended', 'variants' => ['sample', 'press'],
+            'code' => '<div>{{VARIANTSHTML}}{{PLACEHOLDER}}</div>']);
         $generator->create_component(['name' => 'hidden', 'hideforstudents' => 1]);
         return \core\di::get(composer::class);
     }
@@ -88,11 +93,11 @@ final class composer_test extends \advanced_testcase {
     public function test_untrusted_content(): void {
         $html = $this->start()->compose(
             'box',
-            '<p onclick="x()">{{COMPONENT}} {{#close}}</p><script>alert(1)</script><a href="javascript:x()">y</a>',
+            '<p onclick="x()" id="page">{{COMPONENT}} {{#close}}</p><script>alert(1)</script><a href="javascript:x()">y</a>',
             audience::students
         );
         $this->assertStringContainsString('{{COMPONENT}} {{#close}}', $html);
-        foreach (['onclick', '<script', 'javascript:'] as $needle) {
+        foreach (['onclick', '<script', 'javascript:', 'id='] as $needle) {
             $this->assertStringNotContainsString($needle, $html);
         }
     }
@@ -107,13 +112,20 @@ final class composer_test extends \advanced_testcase {
                 fn() => $composer->compose('missing', 'x', audience::teachers),
                 fn() => $composer->compose('hidden', 'x', audience::students),
             ],
-            'error_notfillable' => [fn() => $composer->compose('rule', 'x', audience::students)],
+            'error_notfillable' => [
+                fn() => $composer->compose('rule', 'x', audience::students),
+                fn() => $composer->compose('extended', 'x', audience::students, '', ['sample']),
+                fn() => $composer->compose('extended', 'x', audience::students, '', ['press']),
+            ],
             'error_unknownflavor' => [
                 fn() => $composer->compose('para', 'x', audience::students, 'red'),
                 fn() => $composer->compose('box', 'x', audience::students, 'teacher'),
             ],
             'error_unknownvariant' => [fn() => $composer->compose('para', 'x', audience::students, '', ['wide'])],
-            'error_contentdoesnotfit' => [fn() => $composer->compose('inline', '<ul><li>x</li></ul>', audience::students)],
+            'error_contentdoesnotfit' => [
+                fn() => $composer->compose('inline', '<ul><li>x</li></ul>', audience::students),
+                fn() => $composer->compose('link', '<a href="https://example.com/x">x</a>', audience::students),
+            ],
         ];
         foreach ($calls as $errorcode => $variations) {
             foreach ($variations as $call) {
@@ -126,6 +138,8 @@ final class composer_test extends \advanced_testcase {
             }
         }
         $this->assertNotEmpty($composer->compose('box', 'x', audience::teachers, 'teacher'));
+        $this->assertNotEmpty($composer->compose('extended', 'x', audience::students));
+        $this->assertNotEmpty($composer->compose('link', 'x', audience::students));
     }
 
     /**

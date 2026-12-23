@@ -68,12 +68,7 @@ class composer {
     ): string {
         $component = $this->catalog->get_component($name, $audience)
             ?? throw new composition_exception('error_unknowncomponent', $name);
-        if ($component->obstacle) {
-            throw new composition_exception(
-                'error_notfillable',
-                ['component' => $name, 'reason' => $component->obstacle->get_description()]
-            );
-        }
+        $this->require_fillable($name, $component->obstacle);
         if ($flavor !== '' && !isset($component->flavors[$flavor])) {
             throw new composition_exception('error_unknownflavor', ['component' => $name, 'name' => $flavor]);
         }
@@ -83,6 +78,27 @@ class composer {
                 throw new composition_exception('error_unknownvariant', ['component' => $name, 'name' => $variant]);
             }
         }
-        return $this->catalog->get_template($component, $flavor, $variants)->fill($content);
+        $template = $this->catalog->get_template($component, $flavor, $variants);
+        if ($variants) {
+            // Variants can add HTML of their own.
+            $this->require_fillable($name, $template->get_obstacle());
+        }
+        return $template->fill($content);
+    }
+
+    /**
+     * Reject a component that cannot be filled.
+     *
+     * @param string $name Name of the component.
+     * @param ?obstacle $obstacle The obstacle, null if there is none.
+     * @throws composition_exception If there is an obstacle.
+     */
+    private function require_fillable(string $name, ?obstacle $obstacle): void {
+        if ($obstacle) {
+            throw new composition_exception(
+                'error_notfillable',
+                ['component' => $name, 'reason' => $obstacle->get_description()]
+            );
+        }
     }
 }

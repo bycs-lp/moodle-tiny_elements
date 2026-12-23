@@ -55,6 +55,9 @@ class constants {
     /** @var string CATALOG_CACHE_AREA the cache area of the catalogue */
     public const CATALOG_CACHE_AREA = 'catalog';
 
+    /** @var string CATALOG_TOKEN the setting that identifies the last change of the data */
+    public const CATALOG_TOKEN = 'catalogtoken';
+
     /** @var string JS_CACHE_KEY the cache key for the js code */
     public const JS_CACHE_KEY = 'tiny_elements_js';
 
