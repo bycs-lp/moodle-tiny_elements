@@ -33,6 +33,11 @@ use tiny_elements\importer;
  * @return bool
  */
 function xmldb_tiny_elements_install() {
+    // The files of the base package would break core tests which expect a site without additional files.
+    // Tests that need the base package import it on their own.
+    if (PHPUNIT_TEST) {
+        return true;
+    }
     try {
         $basezip = __DIR__ . '/base.zip';
         $importer = new importer();
